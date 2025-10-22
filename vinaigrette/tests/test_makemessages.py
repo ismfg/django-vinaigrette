@@ -30,12 +30,14 @@ class TestVinaigretteMakemessages(TestCase):
         management.call_command('makemessages', locale=('fr',))
         pofile = polib.pofile(self.popath)
         expected = {
-            u'Vinaigrette': [(u'dressings.Dressing/name', u'1')],
-            u'Ranch': [(u'dressings.Dressing/name', u'2')],
-            u'Thousand Island': [(u'dressings.Dressing/name', u'3')],
+            'Vinaigrette': [('dressings.Dressing/name', '1')],
+            'Ranch': [('dressings.Dressing/name', '2')],
+            'Thousand Island': [('dressings.Dressing/name', '3')],
         }
         actual = {poentry.msgid: poentry.occurrences for poentry in pofile}
-        self.assertDictContainsSubset(expected, actual)
+        for k, v in expected.items():
+            self.assertIn(k, actual)
+            self.assertEqual(v, actual[k])
 
     def test_same_result_after_compilemessages(self):
         """
@@ -53,8 +55,8 @@ class TestVinaigretteMakemessages(TestCase):
         pofileen = polib.pofile(self.popathen)
 
         for entry in pofileen:
-            if entry.msgid == u'Vinaigrette':
-                entry.msgstr = u'blub'
+            if entry.msgid == 'Vinaigrette':
+                entry.msgstr = 'blub'
 
         pofileen.save(self.popathen)
 
@@ -73,9 +75,9 @@ class TestVinaigretteMakemessages(TestCase):
 
         # Did it work?
         expected = {
-            u'Vinaigrette': ('blub', [(u'dressings.Dressing/name', u'1')]),
-            u'Ranch': ('', [(u'dressings.Dressing/name', u'2')]),
-            u'Thousand Island': ('', [(u'dressings.Dressing/name', u'3')]),
+            'Vinaigrette': ('blub', [('dressings.Dressing/name', '1')]),
+            'Ranch': ('', [('dressings.Dressing/name', '2')]),
+            'Thousand Island': ('', [('dressings.Dressing/name', '3')]),
         }
 
         pofileen2 = polib.pofile(self.popathen)

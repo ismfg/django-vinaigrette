@@ -1,8 +1,6 @@
 # Copyright (c) Ecometrica. All rights reserved.
 # Distributed under the BSD license. See LICENSE for details.
-from __future__ import print_function
 import glob
-import io
 import os
 import re
 
@@ -56,7 +54,7 @@ class Command(django_makemessages.Command):
     )
 
     def add_arguments(self, parser):
-        super(Command, self).add_arguments(parser)
+        super().add_arguments(parser)
         parser.add_argument(
             '--no-vinaigrette', default=True, action='store_false', dest='avec-vinaigrette',
             help="Don't include strings from database fields handled by vinaigrette."
@@ -74,7 +72,7 @@ class Command(django_makemessages.Command):
 
     def handle(self, *args, **options):
         if not options.get('avec-vinaigrette'):
-            return super(Command, self).handle(*args, **options)
+            return super().handle(*args, **options)
 
         verbosity = int(options['verbosity'])
         vinfilepath = 'vinaigrette-deleteme.py'
@@ -82,15 +80,15 @@ class Command(django_makemessages.Command):
 
         # Because Django makemessages isn't very extensible, we're writing a
         # fake Python file, calling makemessages, then deleting it after.
-        with io.open(vinfilepath, 'w', encoding='utf8') as vinfile:
-            vinfile.write(u'#coding:utf-8\n')
+        with open(vinfilepath, 'w', encoding='utf8') as vinfile:
+            vinfile.write('#coding:utf-8\n')
             if verbosity > 0:
                 self.stdout.write('Vinaigrette is processing database values...')
 
             models = sorted(vinaigrette._REGISTRY.keys(), key=lambda m: m._meta.object_name)
             for model in models:
                 strings_seen = set()
-                modelname = "%s.%s" % (model._meta.app_label, model._meta.object_name)
+                modelname = "{}.{}".format(model._meta.app_label, model._meta.object_name)
                 reg = vinaigrette._REGISTRY[model]
                 fields = reg['fields']  # strings to be translated
                 contexts = reg['contexts']  # Dict of string contexts, if available
@@ -126,15 +124,15 @@ class Command(django_makemessages.Command):
                         context = contexts.get(field, None)
                         if val and val not in strings_seen:
                             strings_seen.add(val)
-                            sources.append('%s/%s:%s' % (modelname, field, idnum))
+                            sources.append('{}/{}:{}'.format(modelname, field, idnum))
                             if context:
-                                line = u'pgettext(%r, %r)\n' % (context, val.replace('\r', '').replace('%', '%%'))
+                                line = 'pgettext({!r}, {!r})\n'.format(context, val.replace('\r', '').replace('%', '%%'))
                             else:
-                                line = u'gettext(%r)\n' % val.replace('\r', '').replace('%', '%%')
+                                line = 'gettext(%r)\n' % val.replace('\r', '').replace('%', '%%')
                             vinfile.write(line)
 
         try:
-            super(Command, self).handle(*args, **options)
+            super().handle(*args, **options)
         finally:
             if not options.get('keep-vinaigrette-temp'):
                 os.unlink(vinfilepath)

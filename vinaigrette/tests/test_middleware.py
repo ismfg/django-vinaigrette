@@ -1,9 +1,4 @@
-from __future__ import print_function
-
-try:
-    import unittest.mock as mock
-except ImportError:
-    import mock
+from unittest import mock
 
 from django.conf import settings
 from django.test import TestCase, modify_settings
@@ -41,13 +36,13 @@ class TestVinaigretteMiddleware(TestCase):
 class TestRequest(TestCase):
 
     def test_regular_page_request(self):
-        response = self.client.get('/', HTTP_ACCEPT_LANGUAGE='fr')
+        response = self.client.get('/', headers={"accept-language": 'fr'})
         assert response.status_code == 200
         assert translation.get_language() == 'fr'
 
     def test_admin_page_request(self):
         # test against the admin login page to avoid redirects
-        response = self.client.get('/admin/login/', HTTP_ACCEPT_LANGUAGE='fr')
+        response = self.client.get('/admin/login/', headers={"accept-language": 'fr'})
         assert response.status_code == 200
         assert translation.get_language() == 'en'
 

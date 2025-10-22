@@ -9,7 +9,7 @@ from django.utils.translation import gettext, pgettext
 from .middleware import VinaigretteAdminLanguageMiddleware as VinaigrettteAdminLanguageMiddleware
 
 VERSION = "1.1.1"
-DOUBLE_PERCENTAGE_RE = re.compile(u'%(?!\()')
+DOUBLE_PERCENTAGE_RE = re.compile(r'%(?!\()')
 
 _REGISTRY = {}
 
@@ -66,7 +66,7 @@ def register(model, fields, restrict_to=None, manager=None, properties=None, con
     post_save.connect(_vinaigrette_post_save, sender=model)
 
 
-class VinaigretteDescriptor(object):
+class VinaigretteDescriptor:
 
     def __init__(self, name, context=None):
         self.name = name
@@ -83,7 +83,7 @@ class VinaigretteDescriptor(object):
             return key
 
         # We double over all the keys to mimic how {% trans %} works
-        key = DOUBLE_PERCENTAGE_RE.sub(u'%%', key)
+        key = DOUBLE_PERCENTAGE_RE.sub('%%', key)
         if self.context:
             text = pgettext(self.context, key)
         else:

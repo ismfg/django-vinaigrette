@@ -3,7 +3,7 @@ from django.urls import reverse
 from django.utils.translation import activate
 
 
-class VinaigretteAdminLanguageMiddleware(object):
+class VinaigretteAdminLanguageMiddleware:
     """
     Use this middleware to ensure the admin is always running under the
     default language, to prevent vinaigrette from clobbering the registered
