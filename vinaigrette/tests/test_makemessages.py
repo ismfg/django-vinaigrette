@@ -35,7 +35,9 @@ class TestVinaigretteMakemessages(TestCase):
             u'Thousand Island': [(u'dressings.Dressing/name', u'3')],
         }
         actual = {poentry.msgid: poentry.occurrences for poentry in pofile}
-        self.assertDictContainsSubset(expected, actual)
+        for key, value in expected.items():
+            self.assertIn(key, actual)
+            self.assertEqual(value, actual[key])
 
     def test_same_result_after_compilemessages(self):
         """
